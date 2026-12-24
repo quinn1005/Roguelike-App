@@ -1,6 +1,6 @@
 // The top bar: cash, energy, day, buy-in progress, and (at night) hours and Heat. Pockets on the right.
 import { ticks } from './core.js';
-import { G, RELICS, fmt, heatLevel } from './state.js';
+import { G, RELICS, fmt, heatLevel, buyInCost } from './state.js';
 import { el, showRelic, modal } from './ui.js';
 import { icon } from './paper.js';
 
@@ -17,19 +17,20 @@ export function hud({ heat = false, hours = false, stops = false } = {}) {
   const pk = el('div', 'pockets');
   let sig = '';
   function up() {
-    const s = [r.cash, r.energy, r.day, r.stops, r.hours, Math.round(r.heat), r.relics.join(), r.mints, r.pockets].join('|');
+    const s = [r.cash, r.energy, r.day, r.chapter, r.stops, r.hours, Math.round(r.heat), r.relics.join(), r.mints, r.pockets].join('|');
     if (s === sig) return;
     sig = s;
     cash.textContent = fmt(r.cash);
     en.innerHTML = [...Array(r.maxEnergy)].map((_, i) => `<i class="${i < r.energy ? 'on' : ''}"></i>`).join('');
     en.title = `Energy ${r.energy} of ${r.maxEnergy}`;
-    day.textContent = `Day ${r.day}/${r.days}`;
-    dl.querySelector('span').textContent = `Buy-in ${fmt(r.buyIn)}`;
-    dl.querySelector('i').style.width = Math.min(100, r.cash / r.buyIn * 100) + '%';
+    day.textContent = `Ch ${r.chapter + 1} \u00B7 Day ${r.day}/${r.days}`;
+    const bi = buyInCost();
+    dl.querySelector('span').textContent = `Buy-in ${fmt(bi)}`;
+    dl.querySelector('i').style.width = Math.min(100, r.cash / bi * 100) + '%';
     if (st) st.textContent = `${r.stops} stop${r.stops === 1 ? '' : 's'} left`;
     if (hr) hr.textContent = `${r.hours} h left`;
     if (ht) { ht.querySelector('span').textContent = 'Heat: ' + heatLevel(r.heat); ht.querySelector('i').style.width = r.heat + '%'; ht.classList.toggle('hot', r.heat >= 50); }
-    pk.innerHTML = '';
+    pk.innerHTML = ''; pk.classList.toggle('many', r.pockets + (r.mints ? 1 : 0) > 5);
     for (let i = 0; i < r.pockets; i++) {
       const id = r.relics[i];
       const b = el('button', 'pocket' + (id ? ' r-' + RELICS[id].rar : ''), id ? `<img src="${icon(RELICS[id].icon)}" alt="${RELICS[id].name}">` : '', pk);

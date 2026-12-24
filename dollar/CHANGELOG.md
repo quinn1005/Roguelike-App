@@ -1,5 +1,26 @@
 # Bottom Dollar changelog
 
+## v0.2.0
+
+The whole game: seven chapters and the Island.
+
+- **Chapters 2–7:** the Backroom, Bingo Night, Lucky's, the Riverboat, the Strip and the
+  Riviera, each with its own venue, games, gigs, palette and buy-in, about 100 times the
+  last. Gig pay and prices scale with them.
+- **The Island:** Thaddeus Vault's three-round gauntlet. Win two rounds to become the
+  richest man alive.
+- **New games, each with a cheat:** scratch-offs, video poker, bingo, Lucky Lanes,
+  slots (five machines), blackjack, roulette, craps, High Score Watch, poker, frog races,
+  the Dumbwaiter Drop, the Big Wheel, pachinko, keno, creature races, baccarat and the
+  private tables.
+- **A boss every chapter**, and some of them cheat back.
+- **Knuckles McGee** lends money at daily interest. **Madame Zola** lets you pick
+  tomorrow's omen. **Harlan Pike** takes bribes to cool your Heat.
+- **8 characters** to unlock, **Rock Bottom 1–5**, the **Scrapbook** of 34 hidden
+  references to the other games, and the **Hall of Headlines**.
+- **52 relics** (up from 20), new gigs (squeegee, human statue, pet-sitting), 15 new
+  wacky bets, new strangers, and Tobi's egg.
+
 ## v0.1.1
 
 - **Bigger game screen on phones.** The first tap goes full screen (and locks landscape where the phone allows), so the browser's bars no longer squeeze the game into a small strip.

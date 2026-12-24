@@ -1,6 +1,7 @@
 // DOM helpers for the UI layer that sits over the canvas, in stage pixels.
 import { ui, sfx, ticks } from './core.js';
-import { G, RELICS, RARITY, fmt, cents } from './state.js';
+import { G, RELICS, RARITY, fmt, cents, nice } from './state.js';
+import { onFind } from './meta.js';
 import { icon } from './paper.js';
 
 export function el(tag, cls, html, parent = ui) {
@@ -74,19 +75,34 @@ export function holdBtn(label, dur, { parent = ui, cls = '', onStart, onDone, on
   });
   return { el: b, holding: () => !!h, stop: reset };
 }
-/** Stake picker: chips that add to the stake, plus clear and max. */
-export function betPicker(parent, { max, min = 1, start = 5, onChange } = {}) {
+/** Stake picker: chips that add to the stake, plus half, max and clear. Chip sizes follow the table max. */
+export function betPicker(parent, { max, min = 1, start, onChange } = {}) {
   const box = el('div', 'bet', '', parent);
   const show = el('div', 'stake', '', box);
   const chips = el('div', 'chips', '', box);
   let v = 0;
   const cap = () => Math.max(0, Math.min(max(), G.run.cash));
-  const set = n => { v = Math.max(0, Math.min(cap(), Math.round(n))); show.innerHTML = `Bet <b>${cents(v)}</b><small>max ${cents(max())}</small>`; if (onChange) onChange(v); };
-  [[1, '+1¢'], [5, '+5¢'], [25, '+25¢'], [100, '+$1']].forEach(([n, l]) => btn(l, () => set(v + n), { cls: 'chip', parent: chips }));
+  const set = n => { v = Math.max(0, Math.min(cap(), Math.round(n))); show.innerHTML = `Bet <b>${cents(v)}</b><small>${min > 1 ? `min ${cents(min)} \u00B7 ` : ''}max ${cents(max())}</small>`; if (onChange) onChange(v); };
+  const m = max(), steps = [...new Set([nice(m / 100), nice(m / 20), nice(m / 5)])];
+  if (m <= 200) steps.splice(0, steps.length, 1, 5, 25, 100);
+  for (const n of steps) btn('+' + cents(n), () => set(v + n), { cls: 'chip', parent: chips });
   btn('Half', () => set(Math.max(min, Math.floor(G.run.cash / 2))), { cls: 'chip cream', parent: chips });
   btn('Max', () => set(cap()), { cls: 'chip cream', parent: chips });
   btn('Clear', () => set(0), { cls: 'chip cream', parent: chips });
-  set(Math.min(start, cap()));
-  return { get value() { return v; }, set, refresh: () => set(v), el: box };
+  set(Math.min(start ?? Math.max(min, nice(m / 20)), cap()));
+  return { get value() { return v; }, set, refresh: () => set(v), el: box, min };
+}
+/** A small banner along the top, for scrapbook finds and other asides. */
+export function note(msg, ms = 2200) {
+  const e = el('div', 'note pass', msg);
+  setTimeout(() => e.remove(), ms);
+  return e;
+}
+onFind(msg => note(msg));
+/** An invisible tap target over part of the canvas (for hidden references). */
+export function hotspot(x, y, w, h, fn) {
+  const b = el('button', 'hotspot'); b.type = 'button'; b.setAttribute('aria-label', 'Something interesting');
+  at(b, x, y, w, h); b.addEventListener('click', fn);
+  return b;
 }
 export { fmt, cents };

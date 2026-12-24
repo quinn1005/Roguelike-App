@@ -155,6 +155,20 @@ export function watcherFace(g, x, y, o, gaze, side = 1, state = 'away') {
   else if (state === 'turn' || state === 'fake') { text(g, '?', x + 34 * s * side, y - 96 * s, { size: 24, col: '#fff', stroke: INK, sw: 4 }); }
 }
 
+/** The eye in the sky: a ceiling camera dome that sweeps the room. */
+export function camera(g, x, y, gaze, side = 1, state = 'away', blind = false) {
+  g.save(); g.translate(x, y);
+  rect(g, -6, -60, 12, 30, '#3a3a44', 2, 'cammt');
+  cut(g, 'camdome', [[-34, -32], [34, -32], [28, -4], [14, 6], [-14, 6], [-28, -4]], '#2c2c36', 4);
+  const look = (1 - gaze) * side * 16;
+  oval(g, look, -12, 13, 11, blind ? '#f4a0c0' : '#1a1a22', 0, 'camlens');
+  if (!blind) { g.fillStyle = state === 'look' ? '#ff3b3b' : '#5a9aff'; g.beginPath(); g.arc(look, -12, 5, 0, 7); g.fill(); }
+  else text(g, 'gum', look, -12, { size: 11, col: '#fff', font: 'Nunito', weight: 900 });
+  g.restore();
+  if (state === 'look' && !blind) { poly(g, x - 14, y - 96, [[0, 0], [28, 0], [24, 30], [4, 30]], '#d23c3c', 3, 'bang'); text(g, '!', x, y - 80, { size: 30, col: '#fff' }); }
+  else if ((state === 'turn' || state === 'fake') && !blind) text(g, '?', x + 40 * side, y - 66, { size: 24, col: '#fff', stroke: INK, sw: 4 });
+}
+
 export function pigeon(g, x, y, o = {}) {
   const s = o.scale || 1, dir = o.dir || 1, col = o.col || '#8a8fa0';
   g.save(); g.translate(x, y); g.scale(s * dir, s);
@@ -209,6 +223,7 @@ const ICON = {
   mint: g => { oval(g, 35, 35, 22, 22, '#fbf8ef', 3, 'imint'); g.strokeStyle = '#5bbf6a'; g.lineWidth = 4; g.beginPath(); for (let a = 0; a < 6.28; a += 1.57) { g.moveTo(35, 35); g.arc(35, 35, 18, a, a + 0.8); } g.stroke(); },
   rock: g => { oval(g, 35, 40, 24, 18, '#8a8f98', 3, 'irock'); oval(g, 28, 34, 6, 4, '#b0b4bb', 0, 'irock2'); },
 };
+export function addIcons(o) { Object.assign(ICON, o); }
 export function icon(name) {
   if (!icons[name]) {
     const c = document.createElement('canvas'); c.width = 72; c.height = 72;

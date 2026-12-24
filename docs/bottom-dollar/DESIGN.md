@@ -20,6 +20,12 @@ choppy 12 fps stop-motion on the street. Casino games animate smoothly so they n
    price. Playing it straight is possible, but cheating with style is faster.
 5. **Everything is a bet.** Beyond the casino tables, there are wacky bets on almost anything in town.
 
+### Build status (v0.2.0)
+All seven chapters, every casino game with its cheat, a boss per chapter and the Island are
+playable. Knuckles McGee, Madame Zola, Harlan Pike, 8 characters, Rock Bottom 1–5, the
+Scrapbook and the Hall of Headlines are in. What got built differs from this brainstorm in
+places: the game list per chapter is in `dollar/README.md`, which is kept up to date.
+
 ### Decisions so far
 | Question | Answer |
 |---|---|
