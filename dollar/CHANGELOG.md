@@ -1,5 +1,11 @@
 # Bottom Dollar changelog
 
+## v0.1.1
+
+- **Bigger game screen on phones.** The first tap goes full screen (and locks landscape where the phone allows), so the browser's bars no longer squeeze the game into a small strip.
+- A **Full screen** button on the title screen, and the F key, for computers and the claude.ai artifact view.
+- On iPhone, where browsers can't go full screen, the title screen suggests adding the game to the Home Screen, which opens it full screen.
+
 ## v0.1.0
 
 The first playable prototype: Chapter 1, the Gutter.

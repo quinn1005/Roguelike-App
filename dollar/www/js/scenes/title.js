@@ -1,5 +1,5 @@
 // Title screen.
-import { scenes, go, sound, setSound } from '../core.js';
+import { scenes, go, sound, setSound, canFullscreen, isFullscreen, toggleFullscreen } from '../core.js';
 import { G, newRun, hasSave, load, clearSave } from '../state.js';
 import { el, btn, at, modal } from '../ui.js';
 import { VERSION } from '../version.js';
@@ -24,6 +24,14 @@ scenes.title = {
       <p><b>Nights:</b> gamble in the alley behind Lucky\u2019s. Every game has a cheat. <b>Hold the red button</b> while nobody\u2019s looking. Watchers turn when you least expect it, and even a clean cheat raises your Heat.</p>`, [['Got it']]), { cls: 'cream', parent: menu, r: -0.5 });
     const snd = btn(sound.on ? 'Sound: on' : 'Sound: off', () => { setSound(!sound.on); snd.textContent = sound.on ? 'Sound: on' : 'Sound: off'; }, { cls: 'small cream' });
     at(snd, 830, 486);
+    if (canFullscreen()) {
+      const label = () => isFullscreen() ? 'Exit full screen' : 'Full screen';
+      const fs = btn(label(), () => { toggleFullscreen(); setTimeout(() => { fs.textContent = label(); }, 300); }, { cls: 'small cream' });
+      at(fs, 650, 486);
+    } else if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) {
+      const tip = el('div', 'pass', 'Tip: tap Share \u2192 Add to Home Screen to play full screen');
+      at(tip, 560, 456, 380); tip.style.cssText += 'color:#f6e9c9;font-size:15px;text-align:right';
+    }
     const v = el('div', 'pass', `v${VERSION} · Chapter 1 prototype`); at(v, 14, 512); v.style.cssText += 'color:#f6e9c9;font-size:13px';
   },
   draw(g, t) {

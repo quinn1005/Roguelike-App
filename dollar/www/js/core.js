@@ -43,6 +43,28 @@ canvas.addEventListener('pointerdown', e => { const [x, y] = toStage(e); if (cur
 addEventListener('pointermove', e => { if (cur && cur.move) { const [x, y] = toStage(e); cur.move(x, y, e); } });
 addEventListener('pointerup', e => { if (cur && cur.up) { const [x, y] = toStage(e); cur.up(x, y, e); } });
 addEventListener('pointerdown', () => unlockAudio(), true);
+
+/* ---------------- full screen ----------------
+   On phones the browser's bars leave the game a small strip, so the first tap goes full screen
+   (and locks landscape where the phone allows it). Anywhere else there's a button and the F key. */
+const root = document.documentElement;
+export const canFullscreen = () => !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
+export const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+export function setFullscreen(on) {
+  try {
+    if (on && !isFullscreen()) {
+      const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' });
+      if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not supported */ } }).catch(() => {});
+    } else if (!on && isFullscreen()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  } catch (e) { /* refused, e.g. inside a frame that doesn't allow it */ }
+}
+export const toggleFullscreen = () => setFullscreen(!isFullscreen());
+const touch = matchMedia('(pointer: coarse)').matches;
+let autoTried = false;
+addEventListener('pointerup', () => { if (touch && !autoTried && canFullscreen()) { autoTried = true; setFullscreen(true); } }, true);
+addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen(); });
+document.addEventListener('fullscreenchange', fit);
+document.addEventListener('webkitfullscreenchange', fit);
 addEventListener('contextmenu', e => e.preventDefault());
 
 let last = performance.now();
