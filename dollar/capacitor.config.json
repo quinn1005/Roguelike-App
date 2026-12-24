@@ -1,0 +1,9 @@
+{
+  "appId": "com.bottomdollar.game",
+  "appName": "Bottom Dollar",
+  "webDir": "www",
+  "backgroundColor": "#1b2b48",
+  "android": {
+    "backgroundColor": "#1b2b48"
+  }
+}

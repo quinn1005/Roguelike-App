@@ -1,4 +1,4 @@
-# Bottom Dollar: design brainstorm (v0.2)
+# Bottom Dollar: design brainstorm (v0.3)
 
 A gambling roguelike. You start in a cardboard box with $0.00. You do silly odd jobs for
 pocket change, take it to the casino, and try to climb from **#8,104,221,993** to **#1 richest
@@ -29,6 +29,8 @@ choppy 12 fps stop-motion on the street. Casino games animate smoothly so they n
 | Buy-in deadlines | Keep |
 | Casino games | Keep all of them, plus wacky bets (§9) |
 | References | All through the game, from tiny hidden ones to big obvious ones, to all four other games (§10) |
+| Cheats | Never fully masterable: skill improves your odds a lot, but no cheat is ever guaranteed (§6) |
+| Orientation | Landscape, like the other games |
 
 ---
 
@@ -50,7 +52,7 @@ bets by paying the **buy-in** to the next venue.
 
 | # | Chapter | Venue | Cash range | Buy-in to leave | New games |
 |---|---|---|---|---|---|
-| 1 | The Gutter | Alleys, park, bus stop | 0¢ → $1 | $1 (cover charge at the bar) | Shell game, Alley dice, Pigeon races |
+| 1 | The Gutter | Alleys, park, bus stop | 0¢ → $10 | $10 (cover charge and a clean shirt for the bar) | Shell game, Alley dice, Pigeon races |
 | 2 | The Backroom | Dive bar backroom | $1 → $100 | $100 | Scratch-offs, Video poker |
 | 3 | Bingo Night | Church hall & bowling alley | $100 → $10K | $10K | Bingo, Lucky Lanes (bowling bets) |
 | 4 | Lucky's | Small-town casino | $10K → $1M | $1M | Slots, Blackjack, Roulette, Craps |
@@ -304,7 +306,7 @@ Every casino game has at least one **cheat move**. Cheating is a skill check, no
 button: you do it while the **watchers** aren't looking.
 
 ### Watchers
-Paper cutout heads around the table that turn and look at you on a rhythm you can learn:
+Paper cutout heads around the table that turn and look at you:
 - **The dealer:** looks at the table, glances up when you act.
 - **The pit boss:** wanders. His route changes each night.
 - **The eye in the sky:** a ceiling camera that sweeps back and forth.
@@ -314,6 +316,18 @@ Paper cutout heads around the table that turn and look at you on a rhythm you ca
 A cheat move is a short timing or dexterity mini-game (palm the card, swap the dice, slide
 the chip). Doing it while nobody watches costs little Heat. Being seen costs a lot, and a
 fumble is always noticed.
+
+### Why cheating can never be mastered
+Skill makes cheating much safer, but never safe. A great player gets caught less, not never.
+- **No fixed rhythm.** Watchers look around at random. You can read their mood, not memorise a pattern.
+- **Warnings vary.** A watcher usually starts to turn before looking at you, but the warning can
+  be long or short. Sometimes it's a fake-out (they turn and look away again), and now and then
+  a watcher glances with no warning at all.
+- **Fumbles.** Every cheat move has a fumble chance that relics and practice lower but never
+  remove. It never drops below 5%.
+- **Clean cheats still cost.** Even an unseen cheat adds a little Heat, so you can't cheat every hand.
+- **Heat feeds back.** The more Heat you have, the more often watchers look and the shorter their
+  warnings get. Each cheat makes the next one riskier.
 
 ### Cheat moves by game
 | Game | Cheat move | How it plays |
@@ -508,6 +522,33 @@ Most have **odds that can be read** with the right relic or a sharp eye, and
 
 ---
 
+### Games and bets that reference your other games
+These come as wacky bets, back-room games and casino attractions. The references section below lists where each one appears.
+
+| Bet or game | Where | Nod to | How it plays |
+|---|---|---|---|
+| **Pigeon Defense** | Gutter (quick bet) | Neon Bastion | Pigeons march along a path towards a loaf of bread while a kid "defends" it with water pistols on boxes. Bet how many pigeons get through. Boss pigeon every 10th |
+| **High Score Watch** | Lucky's arcade corner | Neon Bastion | A kid is going for the high score on the *Neon Bastion* cabinet. Bet over/under on his wave. You can "accidentally" bump his elbow |
+| **The Big Burp** | Gutter storm drain | Last Stop Diner | Drop a coin down the storm drain (locals call it the Gullet). Bet whether it gets burped back up, and how far. Sometimes it comes back with interest |
+| **Cook-off Critic** | Food truck (slow bet) | Last Stop Diner | Three drifters cook for a bored food critic. Bet which dish gets called "mid" |
+| **Dumbwaiter Drop** | Riverboat | Last Stop Diner | The galley dumbwaiter goes down with a tray. Bet which floor it stops at, and whether the tray comes back with loot |
+| **Grade Guess** | Bingo Night pop-up booth | Mint Condition | A Gemline grader grades a stranger's card. Bet over/under on the grade. Peek with a loupe to spot a crease |
+| **Spot the Fake** | Pawn shop back room | Mint Condition | Three "identical" cards, one counterfeit. Bet on which. Tells are the real ones from Mint Condition (smeared print, wrong back, flat holo) |
+| **Bidding War** | Riviera auction | Mint Condition | Two collectors fight over a slab. Bet on the final price band |
+| **Best in Show** | Bingo Night county fair | Pixel Pet Clinic | Gloop, Pebblet, Static Cat, Fernling and Mothhound compete in a pet show. Bet on the winner; the judges have biases you can learn each run |
+| **Static Sock Sweep** | Laundromat (quick bet) | Pixel Pet Clinic | A Static Cat rolls through a pile of laundry. Bet over/under on how many socks stick to it |
+| **What's in the Egg?** | Bus stop (slow bet) | Pixel Pet Clinic | Tobi's egg hatches in a few days. Bet on the species |
+
+### More wacky bets
+- **Goldfish sumo:** two goldfish, one tiny ring of water.
+- **Will the mime talk?** He never has. The odds are very generous.
+- **Fortune cookie duel:** you and a stranger each open one; the best fortune (judged by the cook) wins.
+- **Sneeze count:** over/under on how often the bingo caller sneezes tonight.
+- **Parking meter roulette:** will the meter maid come round before the rich guy's meter runs out?
+- **Duck pond derby:** ducks race for a thrown crust. One duck is clearly a decoy.
+
+---
+
 ## 10. References to your other games
 
 References run all through the game in three tiers. Every one works as a joke on its own,
@@ -526,6 +567,7 @@ for a game unlocks a cosmetic for your cardboard box.
 |---|---|
 | Obvious | **The *Neon Bastion* arcade cabinet** in the corner of Lucky's. A wacky bet: watch the attract-mode AI defend its core and bet which wave it falls on. Boss waves every 10 pay ×10 |
 | Obvious | **The Commander** (playable): a retired arcade champion whose bets "build up" like towers |
+| Obvious | **Pigeon Defense** and **High Score Watch** bets (§9) |
 | Obvious | **Sector Slots** at Lucky's: a sci-fi slot machine whose symbols are the five bosses. Three Leviathans is the jackpot |
 | Medium | **Void Shard** (Cursed relic): "Fell out of an arcade machine. Hums." Forces a boss-wave bet every 10th bet |
 | Medium | **Credit Miner Piggy Bank** and **Tesla Coil Keychain** relics |
@@ -540,6 +582,7 @@ for a game unlocks a cosmetic for your cardboard box.
 | Obvious | **The Last Stop Diner food truck** is the food stop on the city map, with Dolores' recipes on the menu |
 | Obvious | **Meatball the cat** sits on the counter. Pet him: 50% he bites (−1 energy), 50% he drops a Fortune Mint |
 | Obvious | **Wash dishes at the diner** gig |
+| Obvious | **The Big Burp** storm drain bet, **Cook-off Critic** and **Dumbwaiter Drop** (§9) |
 | Medium | **Fortune Mint** (consumable): cancel one losing bet. "Nobody really loses."; **Gross Goop** (consumable): feed it to a stray cat |
 | Medium | **Raindrop race** wacky bet, on the diner's window ("Pit drizzle" on the menu board) |
 | Medium | **Gullet Gold** slot machine; its jackpot sound is a burp |
@@ -555,6 +598,7 @@ for a game unlocks a cosmetic for your cardboard box.
 | Obvious | **Lou** (playable): the card-shop owner whose shop closed. Starts with **Grail in a Slab**, a slabbed card that might be fake |
 | Obvious | **Mystery pack rips** (wacky bet): a sketchy dealer sells sealed packs of Neon Saints and Bloomlings. Tear the seam too fast and you crease the chase card. Some packs are resealed (check the weight) |
 | Obvious | **The Daily Gamble's** headlines are bylined **June Okafor**, the reporter who never stopped chasing a story |
+| Obvious | **Grade Guess**, **Spot the Fake** and **Bidding War** bets (§9) |
 | Medium | **Gemline Loupe** (Heirloom relic): catches marked cards and loaded dice, so you can call out cheating bosses |
 | Medium | **The pit boss at Lucky's is Harlan Pike.** He takes bribe envelopes, just like at Gemline |
 | Medium | **Vince Carrow** sits at the Riverboat poker table. He deals from the bottom of the deck |
@@ -570,6 +614,7 @@ for a game unlocks a cosmetic for your cardboard box.
 | Obvious | **Creature races** at the Strip: Gloop, Pebblet, Static Cat, Fernling and Mothhound race each other. The Gloop wobbles, the Static Cat zaps the others |
 | Obvious | **Pet-sit for the clinic** gig: calm a Static Cat for Dr. Okafor |
 | Obvious | **Gloop Drop** slot machine: the reels jiggle instead of spinning |
+| Obvious | **Best in Show**, **Static Sock Sweep** and **What's in the Egg?** bets (§9) |
 | Medium | **Mrs. Fenwick** asks you to plant-sit Basil. Wacky bet: "Will Basil survive the week?" (Don't water him every hour) |
 | Medium | **PetCorp Loyalty Card** (Cursed relic): 20% off everything, but a $1 "wellness fee" every morning that scales with your chapter |
 | Medium | **Mr. Vance** is a rich regular at the Riviera, always paying cash and in a hurry. His pet Duchess sits on his lap |
@@ -617,12 +662,19 @@ chips or relics, ever.
 
 ---
 
+## 13. The Chapter 1 prototype
+
+Playable in the browser (landscape), in `dollar/`. It covers:
+- A 5-day run in the Gutter, starting from $0.00, with a $10 buy-in due on night 5.
+- Morning paper with an omen, a house rule and slow bets (rain, the mayoral race, the moon).
+- Street map with 2 stops a day: 4 gigs (cans, busking, pigeon counting, dishes at the
+  Last Stop Diner food truck), the pawn shop, Odd Todd, street events and the food truck.
+- Night in the alley behind Lucky's: shell game, alley dice and pigeon races, each with a
+  cheat move, watchers, Heat and Notoriety. Three-Shell Shelly is the boss on night 5.
+- About 20 relics, Fortune Mints, sleep choices, a save each morning, and the newspaper end screen.
+
 ## Open questions
 
-1. **Watchers:** should cheating be timing-based (watch the heads, act in the gap) as
-   written, or more about planning (place cheats before the round and roll for detection)?
-2. **Which wacky bets do you like?** Any of your own to add?
-3. **References:** any characters or moments from your games you especially want in, or want kept out?
-4. **Orientation:** landscape like your other games?
-5. **Next step:** shall I build a playable prototype of Chapter 1 (the Gutter: gigs, shell
-   game, alley dice, pigeon races, Heat) in the paper cutout look?
+1. After playing the prototype: is the pace right (gig pay, $10 buy-in, 5 days)?
+2. Does cheating feel risky enough, or too risky?
+3. Which wacky bets should come next?
