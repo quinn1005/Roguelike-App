@@ -1,6 +1,8 @@
 // One race engine with three skins: pigeons (the alley), frogs (the riverboat) and the
 // pet clinic's creatures (the Strip). Speed comes in bursts, so anything can win, but fit,
 // fast racers win more often. The odds come from simulating the race 400 times.
+import * as juice from '../juice.js';
+import * as fx from '../fx.js';
 import { scenes, sfx } from '../core.js';
 import { G, has, curse, rule, omen, rand, chance, shuffle, pick } from '../state.js';
 import { btn, toast, holdBtn } from '../ui.js';
@@ -126,8 +128,12 @@ function raceScene(kind) {
         if (b.boost > 0) { b.x += (b.x - before) * 0.9; b.boost -= dt; }
         if (b.crumbs) b.crumbs = Math.max(0, b.crumbs - dt);
       });
+      // the home stretch: the crowd gets loud, and a close race gets a drumroll
+      const xs = this.racers.map(b => b.x).sort((a, b) => b - a);
+      if (xs[0] > 0.78 && !this.stretch) { this.stretch = true; sfx('crowd'); juice.suspense(0.9); if (xs[0] - xs[1] < 0.05) fx.text(480, 200, 'NECK AND NECK!', { col: '#ffd84a', size: 40, wob: 0.08 }); }
+      this.stepT = (this.stepT || 0) + dt; if (this.stepT > 0.16) { this.stepT = 0; sfx('tick', { pitch: 0.5 + Math.random() * 0.2, vol: 0.4 }); }
       const w = this.racers.findIndex(b => b.x >= 1);
-      if (w >= 0) this.finish(w);
+      if (w >= 0) { this.stretch = false; sfx('crowd', { vol: 1.4 }); this.finish(w); }
     },
     laneY(i) { return 228 + i * (192 / S.lanes); },
     down(x, y) {

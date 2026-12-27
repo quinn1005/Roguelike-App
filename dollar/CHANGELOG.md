@@ -1,5 +1,28 @@
 # Bottom Dollar changelog
 
+## v0.3.0: the dopamine update
+
+- **A soundtrack.** Eleven synthesized songs: a theme, a lazy street tune, a lullaby for
+  bedtime, and one for each venue (alley blues, backroom organ, bingo polka, Lucky's
+  lounge jazz, riverboat ragtime, Strip disco, Riviera bossa nova, island calypso). The
+  band plays harder as your night heats up and goes wild on a streak. Music has its own
+  on/off switch.
+- **Wins you can feel.** Coins fly from the table into your cash with rising dings, and
+  the counter rolls up. Bigger wins get BIG WIN, HUGE WIN and JACKPOT banners with a
+  counting number, sun rays, confetti, money rain, screen shake and a moment of hit-stop.
+- **Streaks.** A HOT badge in the top bar, "3 IN A ROW!" callouts, win sounds that climb
+  in pitch with each win, and a gold glow around the screen.
+- **Suspense.** Slot reels land one by one; if the first two match, the third spins slow
+  with a riser (and you hear about it when it misses). The roulette ball and the Big
+  Wheel's clacker slow down tick by tick. Races get a roaring home stretch.
+- **Every game sounds like itself:** cards flick, chips clack, dice thud, pachinko pins
+  ping, keno hits climb, bingo daubs pop, tickets scratch, strikes and SNAPs get called out.
+- **Cheating tension.** Holding a cheat button hums higher and higher. A clean cheat
+  sparkles; getting caught brings a siren, a red flash and a shake. High Heat glows red.
+- **Polish:** springy buttons with a shine on the main action, pop-in dialogs, a buy-in
+  bar that glows when you can pay, spotlights and drifting light in every venue, and
+  celebrations for beating bosses, moving up a chapter and winning the game.
+
 ## v0.2.0
 
 The whole game: seven chapters and the Island.

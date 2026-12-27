@@ -7,6 +7,7 @@
 //  - even a clean cheat adds a little Heat, and more Heat makes watchers sharper.
 import { G, has, curse, rand, chance, omen, rule, addHeat, earn, cents, save, chapter } from './state.js';
 import { sfx, go } from './core.js';
+import * as juice from './juice.js';
 import { toast, modal } from './ui.js';
 import { watcherFace, camera } from './paper.js';
 import { noteCheat, noteWin } from './meta.js';
@@ -76,17 +77,18 @@ export function ensureNight() {
 export function finishCheat(base, heat = 6) {
   const r = G.run, n = ensureNight();
   if (chance(fumbleChance(base))) {
-    if (has('gloves') && !n.glovesUsed) { n.glovesUsed = true; toast('Fumbled! The gloves hid it.', { cls: 'warn' }); return 'hidden'; }
-    caught('You fumbled it!');
+    if (has('gloves') && !n.glovesUsed) { n.glovesUsed = true; juice.fumble(); toast('Fumbled! The gloves hid it.', { cls: 'warn' }); return 'hidden'; }
+    juice.fumble(); caught('You fumbled it!');
     return 'fumble';
   }
   addHeat(heat); r.notoriety++; r.stats.cheats++; n.cheats++; noteCheat();
+  juice.cheatOk();
   return 'ok';
 }
 export function caught(msg = 'SPOTTED!') {
   const r = G.run, n = ensureNight();
   addHeat(30); r.stats.caught++; n.caught++;
-  sfx('caught'); toast(msg, { cls: 'bad', ms: 1400 });
+  juice.busted(); toast(msg, { cls: 'bad', ms: 1400 });
 }
 /** After a round: escorted out at 75 Heat, banned at 100. Returns true if the night is over. */
 export function checkHeat() {
@@ -112,13 +114,14 @@ export function placeBet(stake, hours = 1, table = '') {
   // the Commander's bets build up when you repeat the same bet at the same table
   if (n.last && n.last.table === table && n.last.stake === stake) n.last.run++; else n.last = { table, stake, run: 0 };
   r.cash -= stake; r.hours = Math.max(0, r.hours - hours);
+  juice.bet(stake);
   return stake;
 }
 /**
  * Pay out a bet. profit is the multiple of the stake you win (1 for even money; 0 for a push).
  * Relics trigger one at a time and are listed in notes. Returns { net, notes }.
  */
-export function settle(stake, win, profit, what) {
+export function settle(stake, win, profit, what, { jackpot = false, quiet = false } = {}) {
   const r = G.run, n = ensureNight(), notes = [];
   let net;
   if (win) {
@@ -137,19 +140,19 @@ export function settle(stake, win, profit, what) {
     n.wins++; r.stats.wins++; noteWin();
     if (p > 0) { r.streak++; r.losses = 0; }
     earn(stake + p); net = p;
-    sfx(p >= stake ? 'win' : 'coin');
   } else {
     net = -stake; r.streak = 0; r.losses++;
     const pigeonOdds = has('pigeon') ? (r.char === 'pete' ? 0.2 : 0.1) : 0;
     if (stake > 0 && has('foot') && !n.footUsed) { n.footUsed = true; earn(stake); net = 0; notes.push('Rabbit\u2019s Foot: refunded!'); }
     else if (stake > 0 && r.mints > 0) { r.mints--; earn(stake); net = 0; notes.push('Fortune Mint: refunded!'); }
     else if (stake > 0 && chance(pigeonOdds)) { earn(stake); net = 0; notes.push('A pigeon brought your money back!'); sfx('coo'); }
-    else sfx('lose');
   }
   n.net += net;
   if (net > r.stats.best) { r.stats.best = net; r.stats.bestWhat = what; }
   if (net < r.stats.worst) { r.stats.worst = net; r.stats.worstWhat = what; }
-  return { net, notes };
+  const res = { net, notes };
+  if (!quiet) juice.result(res, stake, { jackpot });
+  return res;
 }
 export function resultText(res) { return res.net > 0 ? `+${cents(res.net)}` : res.net < 0 ? `\u2212${cents(-res.net)}` : 'Push'; }
 export { save };

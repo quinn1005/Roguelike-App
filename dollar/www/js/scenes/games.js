@@ -1,6 +1,8 @@
 // Chapter 1's games: the shell game, alley dice and the races (pigeons, plus frogs on the riverboat
 // and the clinic's creatures on the Strip). Each has a hold-to-cheat move that only works while no
 // watcher is looking at you.
+import * as juice from '../juice.js';
+import * as fx from '../fx.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, curse, rule, omen, chapter, cents, rand, chance, pick, shuffle, addHeat, save } from '../state.js';
 import { el, btn, at, modal, toast, float, holdBtn } from '../ui.js';
@@ -41,6 +43,7 @@ scenes.shell = {
     this.msg = 'Watch the pea\u2026';
   },
   nextSwap() {
+    sfx('whoosh', { pitch: 0.8 + Math.random() * 0.5, vol: 0.6 });
     const a = Math.floor(Math.random() * this.n); let b = Math.floor(Math.random() * (this.n - 1)); if (b >= a) b++;
     this.sw = { a, b, t: 0 };
   },
@@ -213,6 +216,7 @@ scenes.dice = {
     this.sync();
   },
   land() {
+    sfx('thud', { pitch: 1.4 }); sfx('thud', { pitch: 1.7, at: 0.07, vol: 0.6 }); fx.shake(0.1);
     const s = this.roll[0] + this.roll[1];
     this.dice = this.roll; this.phase = 'bet'; this.prevPoint = this.point;
     let done = null, pay = 1;

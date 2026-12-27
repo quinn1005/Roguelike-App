@@ -1,5 +1,6 @@
 // Layout and flow shared by every casino game: the bet strip along the bottom, results,
 // the end of a round, boss rewards and rounds of the final boss's gauntlet.
+import * as juice from './juice.js';
 import { go, sfx } from './core.js';
 import { G, RELICS, has, pick, tableMax, tableMin, save, chapter, cents } from './state.js';
 import { el, btn, at, modal, toast, float, betPicker, holdBtn } from './ui.js';
@@ -32,7 +33,8 @@ export function frame(scene, { title, minBet, maxBet, noBet = false } = {}) {
   scene.titleText = title;
 }
 export function showResult(res, x = 480, y = 250) {
-  float(resultText(res), x, y, res.net > 0 ? '#ffd84a' : res.net < 0 ? '#ff6b5a' : '#fff');
+  // wins get their numbers from juice.js; losses and pushes still say so here
+  if (res.net <= 0) float(resultText(res), x, y, res.net < 0 ? '#ff6b5a' : '#fff');
   res.notes.forEach((n, i) => setTimeout(() => toast(n, { cls: 'warn', ms: 1100 }), 300 + i * 500));
 }
 /** Check the stake before a round. Returns false (and says why) if it can't be bet. */
@@ -68,7 +70,7 @@ export function bossVictory(line) {
     else body += `<p>You win their lucky charm: <b>${RELICS[k].name}</b>. ${RELICS[k].desc}</p>`;
     r.relics.push(k);
   }
-  save(); sfx('win');
+  save(); juice.boss();
   modal(`You beat ${C.boss.name}!`, body, [['Nice', () => go('venue'), 'green']]);
   return true;
 }
@@ -76,7 +78,8 @@ export function bossVictory(line) {
 /** A round of Thaddeus Vault's gauntlet is over. push replays the round. */
 export function vaultDone(scene, win, push = false) {
   if (push) { toast('A tie. Play it again.', { cls: 'warn' }); return false; }
-  setTimeout(() => go('island', { result: win }), 1500);
+  juice.round(win);
+  setTimeout(() => go('island', { result: win }), 1800);
   return true;
 }
 
@@ -92,9 +95,9 @@ export function beginRound(scene, hours = 1, table = '', min) {
  * Finish a round: pay out, show it, then a boss win, the gauntlet, or back to betting (after()).
  * profit is the multiple of the stake won; push returns the stake.
  */
-export function endRound(scene, { win, profit = 1, push = false, what, delay = 1300, after, bossLine }) {
+export function endRound(scene, { win, profit = 1, push = false, what, delay = 1300, after, bossLine, jackpot = false }) {
   if (scene.vault) { if (!vaultDone(scene, win, push) && after) setTimeout(after, delay); return null; }
-  const res = settle(scene.stake, win || push, push ? 0 : profit, what || scene.titleText);
+  const res = settle(scene.stake, win || push, push ? 0 : profit, what || scene.titleText, { jackpot });
   showResult(res);
   setTimeout(() => {
     if (scene.boss && win && !push && bossVictory(bossLine || `${chapter().boss.name} pushes back from the table. \u201CWell played.\u201D`)) return;

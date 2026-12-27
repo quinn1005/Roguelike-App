@@ -1,5 +1,5 @@
 // Title screen.
-import { scenes, go, sound, setSound, canFullscreen, isFullscreen, toggleFullscreen } from '../core.js';
+import { scenes, go, sound, setSound, setMusic, canFullscreen, isFullscreen, toggleFullscreen } from '../core.js';
 import { G, newRun, hasSave, load, clearSave, CHARS, ROCK, CHAPTERS, fmt } from '../state.js';
 import { el, btn, at, modal } from '../ui.js';
 import { VERSION } from '../version.js';
@@ -54,6 +54,8 @@ scenes.title = {
     btn('Hall of Headlines', () => hall(), { cls: 'cream small', parent: menu, r: -0.5 });
     const snd = btn(sound.on ? 'Sound: on' : 'Sound: off', () => { setSound(!sound.on); snd.textContent = sound.on ? 'Sound: on' : 'Sound: off'; }, { cls: 'small cream' });
     at(snd, 830, 486);
+    const mus = btn(sound.music ? 'Music: on' : 'Music: off', () => { setMusic(!sound.music); mus.textContent = sound.music ? 'Music: on' : 'Music: off'; }, { cls: 'small cream' });
+    at(mus, 830, 440);
     if (canFullscreen()) {
       const label = () => isFullscreen() ? 'Exit full screen' : 'Full screen';
       const fs = btn(label(), () => { toggleFullscreen(); setTimeout(() => { fs.textContent = label(); }, 300); }, { cls: 'small cream' });

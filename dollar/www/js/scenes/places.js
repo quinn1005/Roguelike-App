@@ -1,4 +1,5 @@
 // Daytime places: the pawn shop, the Last Stop Diner food truck, Odd Todd's quick bets and street events.
+import * as juice from '../juice.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, RELICS, OMENS, CHAPTERS, has, earn, addHeat, cents, fmt, rand, chance, pick, shuffle, discount, gigEnergy, gigScale, save, chapter, priceScale, tableMax, nice, loanRate } from '../state.js';
 import { el, btn, at, modal, toast, float, relicHTML, betPicker, hotspot } from '../ui.js';
@@ -176,8 +177,8 @@ scenes.qb = {
   done(win, mult = 1, note = '') {
     const r = G.run;
     let net = -this.stake;
-    if (win) { const profit = Math.round(this.stake * mult * (has('pencil') ? 1.25 : 1)); earn(this.stake + profit); net = profit; sfx(profit >= this.stake ? 'win' : 'coin'); }
-    else sfx('lose');
+    if (win) { const profit = Math.round(this.stake * mult * (has('pencil') ? 1.25 : 1)); earn(this.stake + profit); net = profit; r.streak++; } else r.streak = 0;
+    juice.result({ net }, this.stake);
     if (net > r.stats.best) { r.stats.best = net; r.stats.bestWhat = QB[this.kind].name; }
     if (net < r.stats.worst) { r.stats.worst = net; r.stats.worstWhat = QB[this.kind].name; }
     this.phase = 'done'; save();

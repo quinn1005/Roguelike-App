@@ -1,5 +1,6 @@
 // Odd Todd's wacky quick bets. Each one is a short scene: pick a side, watch it play out, get paid.
 // Most are pure luck with a small house edge. Spot the Fake rewards a sharp eye.
+import * as juice from '../juice.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, earn, cents, rand, chance, pick, shuffle, save, nice, chapter, tableMax, tableMin } from '../state.js';
 import { placeBet, settle, ensureNight } from '../casino.js';
@@ -135,8 +136,8 @@ scenes.bet = {
       return;
     }
     let net = -this.stake;
-    if (win) { const profit = Math.round(this.stake * mult * (has('pencil') ? 1.25 : 1)); earn(this.stake + profit); net = profit; sfx('win'); }
-    else sfx('lose');
+    if (win) { const profit = Math.round(this.stake * mult * (has('pencil') ? 1.25 : 1)); earn(this.stake + profit); net = profit; r.streak++; } else r.streak = 0;
+    juice.result({ net }, this.stake);
     r.stats.bets++; if (win) r.stats.wins++;
     if (net > r.stats.best) { r.stats.best = net; r.stats.bestWhat = this.D.name; }
     if (net < r.stats.worst) { r.stats.worst = net; r.stats.worstWhat = this.D.name; }

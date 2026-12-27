@@ -5,6 +5,7 @@
 html, body { margin: 0; height: 100%; background: #1b2b48; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #stage { position: absolute; left: 50%; top: 50%; width: 960px; height: 540px; transform-origin: 50% 50%; overflow: hidden; background: #2c4a7a; }
 #view { position: absolute; inset: 0; width: 960px; height: 540px; }
+#fx { position: absolute; inset: 0; width: 960px; height: 540px; pointer-events: none; z-index: 50; }
 #ui { position: absolute; inset: 0; pointer-events: none; font-family: Nunito, system-ui, sans-serif; font-weight: 700; color: var(--ink); font-size: 16px; }
 #ui :not(.pass) { pointer-events: auto; }
 #ui .pass, #ui .pass * { pointer-events: none; }
@@ -135,3 +136,38 @@ html, body { margin: 0; height: 100%; background: #1b2b48; overflow: hidden; tou
 .pockets.many .pocket img { width: 34px; height: 34px; }
 .selrow { position: absolute; display: flex; gap: 6px; justify-content: flex-end; align-items: center; z-index: 4; }
 .selrow .btn, .selrow button { padding: 4px 10px; font-size: 16px; min-height: 32px; }
+
+/* ---------- juice: buttons, HUD and dialogs that feel good to poke ---------- */
+.btn { transition: transform .08s ease-out, box-shadow .08s ease-out, filter .12s; position: relative; overflow: hidden; }
+@media (hover: hover) { .btn:not(:disabled):hover { transform: rotate(var(--r, -1deg)) translateY(-2px) scale(1.03); box-shadow: 4px 8px 0 rgba(0,0,0,.35); filter: brightness(1.06); } }
+.btn:not(:disabled):active { transform: rotate(var(--r, -1deg)) translate(2px, 3px) scale(.96); box-shadow: 1px 2px 0 rgba(0,0,0,.35); transition-duration: .03s; }
+/* the main action on a table shines now and then, so your eye goes back to it */
+.btn.green:not(:disabled)::after, .btn.big:not(:disabled)::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 34%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: shine 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 0%, 62% { left: -60%; } 82%, 100% { left: 130%; } }
+.btn.chip:not(:disabled):active { transform: rotate(var(--r, -1deg)) scale(.88); }
+.btn.hold.holding { animation: jitter .09s linear infinite; box-shadow: 0 0 0 3px #ffd84a, 3px 5px 0 rgba(0,0,0,.35); }
+@keyframes jitter { 0% { translate: 0 0; } 25% { translate: 1px -1px; } 50% { translate: -1px 1px; } 75% { translate: 1px 1px; } }
+
+.tag.cash { transition: background-color .2s; }
+.tag.cash.pop { animation: cashpop .22s ease-out; }
+@keyframes cashpop { 0% { transform: scale(1); } 40% { transform: scale(1.16) rotate(-2deg); } 100% { transform: scale(1); } }
+.tag.cash.up { background: #b8f08a; box-shadow: 0 0 18px 4px rgba(255,216,74,.8), 3px 4px 0 rgba(0,0,0,.35); }
+.tag.cash.down { background: #ffb4a8; animation: sink .25s ease-out; }
+@keyframes sink { 30% { transform: translateY(3px) rotate(1deg); } }
+.tag.streak { background: linear-gradient(180deg, #ffd84a, #ff8a3d 55%, #d23c3c); color: #fff; text-shadow: 2px 2px 0 var(--ink); font-size: 22px; animation: flicker .5s ease-in-out infinite alternate; }
+.tag.streak b { font-weight: 400; }
+.tag.streak.fire { animation: flicker .25s ease-in-out infinite alternate; box-shadow: 0 0 22px 6px rgba(255,120,40,.8), 3px 4px 0 rgba(0,0,0,.35); }
+@keyframes flicker { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(2deg) scale(1.07); } }
+.dl.ready { background: #c8f5a8; }
+.dl.ready .bar i { background: linear-gradient(90deg, #5bbf6a, #b8ff8a, #5bbf6a); background-size: 200% 100%; animation: barshine 1s linear infinite; }
+@keyframes barshine { to { background-position: -200% 0; } }
+.heat.hot { animation: heatpulse .8s ease-in-out infinite alternate; }
+@keyframes heatpulse { to { background: #ff9e8a; } }
+
+.modal { animation: fadein .18s ease-out; }
+.modal > .card { animation: cardin .32s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes fadein { from { opacity: 0; } }
+@keyframes cardin { from { transform: rotate(var(--r, 0deg)) translateY(30px) scale(.7); opacity: 0; } }
+.toast.good { animation: popbig .35s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes popbig { from { transform: translate(-50%, -50%) rotate(-8deg) scale(.2); } }
+@media (prefers-reduced-motion: reduce) { .btn::after, .tag.streak, .dl.ready .bar i, .heat.hot, .btn.hold.holding, .modal, .modal > .card { animation: none !important; } }

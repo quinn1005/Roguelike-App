@@ -86,10 +86,12 @@ the closing bell and whether Duchess the Static Cat zaps him.
 
 Plain HTML5 canvas and JavaScript modules, no build step. The stage is a fixed 960x540
 landscape view scaled to fit; the art is drawn in code as torn paper shapes with hard
-shadows. Sound effects are synthesised with Web Audio. Your run saves in local storage
+shadows. Music and sound effects are synthesised with Web Audio: no audio files. Your run saves in local storage
 after every stop; unlocks and the scrapbook are kept separately.
 
-- `www/js/core.js`: stage, scenes, input, sound
+- `www/js/core.js`: stage, scenes, input and the main loop
+- `www/js/audio.js`: sound effects and the music sequencer, with a song per venue
+- `www/js/fx.js`, `juice.js`: particles, shake, flashes and win banners, and when to use them
 - `www/js/paper.js`, `art2.js`: the paper cutout drawing kit, characters, cards, chips,
   creatures and slot symbols
 - `www/js/chapters.js`: chapters, bosses, characters, Rock Bottom

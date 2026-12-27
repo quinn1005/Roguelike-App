@@ -71,6 +71,8 @@ export function holdBtn(label, dur, { parent = ui, cls = '', onStart, onDone, on
   ticks.push(dt => {
     if (!h) return;
     h.t += dt; b.style.setProperty('--p', Math.min(1, h.t / dur));
+    // a rising tone while you hold: the longer you hold, the tenser it gets
+    h.k = (h.k || 0) + dt; if (h.k > 0.075) { h.k = 0; sfx('tension', { pitch: 1 + Math.min(1, h.t / dur) * 2.2 }); }
     if (h.t >= dur) { reset(); onDone(); }
   });
   return { el: b, holding: () => !!h, stop: reset };
@@ -85,9 +87,9 @@ export function betPicker(parent, { max, min = 1, start, onChange } = {}) {
   const set = n => { v = Math.max(0, Math.min(cap(), Math.round(n))); show.innerHTML = `Bet <b>${cents(v)}</b><small>${min > 1 ? `min ${cents(min)} \u00B7 ` : ''}max ${cents(max())}</small>`; if (onChange) onChange(v); };
   const m = max(), steps = [...new Set([nice(m / 100), nice(m / 20), nice(m / 5)])];
   if (m <= 200) steps.splice(0, steps.length, 1, 5, 25, 100);
-  for (const n of steps) btn('+' + cents(n), () => set(v + n), { cls: 'chip', parent: chips });
+  for (const n of steps) btn('+' + cents(n), () => { sfx('chip', { vol: 0.6, pitch: 0.9 + Math.random() * 0.2 }); set(v + n); }, { cls: 'chip', parent: chips });
   btn('Half', () => set(Math.max(min, Math.floor(G.run.cash / 2))), { cls: 'chip cream', parent: chips });
-  btn('Max', () => set(cap()), { cls: 'chip cream', parent: chips });
+  btn('Max', () => { sfx('chip'); sfx('chip', { at: 0.06, pitch: 1.1 }); set(cap()); }, { cls: 'chip cream', parent: chips });
   btn('Clear', () => set(0), { cls: 'chip cream', parent: chips });
   set(Math.min(start ?? Math.max(min, nice(m / 20)), cap()));
   return { get value() { return v; }, set, refresh: () => set(v), el: box, min };

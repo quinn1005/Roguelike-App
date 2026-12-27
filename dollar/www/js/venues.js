@@ -99,6 +99,22 @@ const BG = {
 };
 
 /** Draw the current chapter's venue (or a named one). */
+const MOTE = { gutter: '255,230,170', backroom: '255,200,120', bingo: '255,240,200', luckys: '255,216,74', river: '255,220,150', strip: '255,110,200', riviera: '255,255,255', island: '255,240,180' };
 export function venueBg(g, t, id) {
-  (BG[id || (G.run ? ['gutter', 'backroom', 'bingo', 'luckys', 'river', 'strip', 'riviera'][G.run.chapter] : 'gutter')] || BG.gutter)(g, t);
+  const key = id || (G.run ? ['gutter', 'backroom', 'bingo', 'luckys', 'river', 'strip', 'riviera'][G.run.chapter] : 'gutter');
+  (BG[key] || BG.gutter)(g, t);
+  ambience(g, t, key);
+}
+/** A pool of light on the table, darker corners, and specks of light drifting in it. */
+function ambience(g, t, key) {
+  const night = key !== 'riviera' && key !== 'island' && key !== 'bingo';
+  const sp = g.createRadialGradient(480, 300, 60, 480, 300, 560);
+  sp.addColorStop(0, 'rgba(255,240,200,0.10)'); sp.addColorStop(0.55, 'rgba(0,0,0,0)'); sp.addColorStop(1, `rgba(10,0,20,${night ? 0.42 : 0.18})`);
+  g.fillStyle = sp; g.fillRect(0, 0, 960, 540);
+  const col = MOTE[key] || MOTE.gutter;
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 157.3 + t * (6 + (i % 4) * 4)) % 1000 - 20, y = 70 + ((i * 89.7) % 320) + Math.sin(t * 0.7 + i) * 14;
+    const a = 0.12 + 0.18 * (0.5 + 0.5 * Math.sin(t * 2 + i * 1.7));
+    g.fillStyle = `rgba(${col},${a})`; g.beginPath(); g.arc(x, y, 1.5 + (i % 3), 0, 7); g.fill();
+  }
 }

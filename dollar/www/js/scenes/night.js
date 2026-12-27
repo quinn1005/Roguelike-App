@@ -1,4 +1,5 @@
 // Night: the chapter's venue, where to sleep, the buy-in, the next chapter's intro and the end-of-run front page.
+import * as juice from '../juice.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, RELICS, OMENS, CHAPTERS, GAMES, has, earn, addHeat, cents, fmt, pick, rollDay, morning, save, clearSave, chapter, character, enterChapter, buyInCost, tableMax } from '../state.js';
 import { el, btn, at, modal, toast, hotspot } from '../ui.js';
@@ -118,7 +119,7 @@ scenes.buyin = {
     c.style.setProperty('--r', '-1deg');
     const row = el('div', 'row', '', c);
     if (ok) btn(`Pay ${fmt(cost)}`, () => {
-      r.cash -= cost; sfx('win');
+      r.cash -= cost; sfx('register');
       if (r.chapter >= CHAPTERS.length - 1) { save(); go('island'); return; }
       const fresh = noteChapter(r.chapter + 1);
       enterChapter(r.chapter + 1);
@@ -152,6 +153,7 @@ scenes.chapter = {
       ${r.chapter === 1 ? '<p><small>New on the street: Knuckles McGee lends money, and Madame Zola sells tomorrow\u2019s omen.</small></p>' : ''}
       ${fresh.length ? `<p><b>Unlocked:</b> ${fresh.join(', ')}</p>` : ''}`), 200, 70, 560);
     c.style.setProperty('--r', '1deg');
+    if (r.chapter > 0) setTimeout(() => juice.levelUp(`CHAPTER ${r.chapter + 1}!`), 150);
     const row = el('div', 'row', '', c);
     btn('Read the morning paper', () => { sfx('paper'); go('morning'); }, { cls: 'big green', parent: row });
   },
@@ -173,6 +175,7 @@ scenes.end = {
       : isl ? `He made it all the way to Thaddeus Vault\u2019s island, then lost ${r.island.wins ? 'two rounds to one' : 'two straight rounds'}. Vault paid for the ferry home and kept the bathrobe on the whole time.`
       : `He made it to ${C.name} and came up ${fmt(Math.max(0, buyInCost() - r.cash))} short. Friends say he \u201Calmost had it\u201D.`;
     const fresh = recordRun({ headline: head, win });
+    if (win) setTimeout(() => juice.crowned(), 300);
     const cross = crossover();
     clearSave();
     const p = el('div', 'paper');

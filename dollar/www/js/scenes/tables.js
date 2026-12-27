@@ -1,4 +1,6 @@
 // Table games: roulette, craps, the Big Wheel, keno, bingo and scratch-offs.
+import * as juice from '../juice.js';
+import * as fx from '../fx.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, curse, rule, omen, chapter, cents, chance, pick, shuffle, rand, addHeat, save } from '../state.js';
 import { btn, toast, modal, hotspot } from '../ui.js';
@@ -90,7 +92,10 @@ scenes.roulette = {
       const L = this.wheel.length, target = -this.idx / L * Math.PI * 2;
       const u = Math.min(1, this.t / 3), e = 1 - Math.pow(1 - u, 3);
       this.angle = target + (1 - e) * 14; this.ball = -(1 - e) * 22;
-      if (u >= 1) this.landed();
+      const pk = Math.floor((this.ball - this.angle) / (Math.PI * 2 / L));
+      if (pk !== this.pk && u > 0.25) { this.pk = pk; sfx('tick', { pitch: 1.4 - u * 0.5, vol: 0.4 + u * 0.6 }); }
+      if (u > 0.82 && !this.sus) { this.sus = true; juice.suspense(0.6); }
+      if (u >= 1) { this.sus = false; sfx('thud', { pitch: 1.6 }); fx.shake(0.1); this.landed(); }
     }
   },
   down(x, y) {
@@ -185,6 +190,7 @@ scenes.craps = {
     this.next = [a, b]; this.phase = 'rolling'; this.t = 0; sfx('roll'); this.sync();
   },
   land() {
+    sfx('thud', { pitch: 1.4 }); sfx('thud', { pitch: 1.7, at: 0.07, vol: 0.6 }); fx.shake(0.1);
     const [a, b] = this.next, s = a + b; this.dice = this.next; this.phase = 'bet';
     let done = null, profit = 1, push = false;
     if (s === 2 && has('snake')) { done = true; profit = 30; }
@@ -290,7 +296,10 @@ scenes.wheel = {
       const L = SEGS.length, target = -this.idx / L * Math.PI * 2 - Math.PI * 2 * 4;
       const u = Math.min(1, this.t / 4), e = 1 - Math.pow(1 - u, 3);
       this.angle = this.start + (target - this.start) * e;
-      if (u >= 1) { this.angle = -this.idx / L * Math.PI * 2; this.phase = 'landed'; this.sync(); this.timer = setTimeout(() => this.settleIt(), has('magnet') && !ensureNight().magnetUsed ? 2000 : 200); }
+      const sg = Math.floor(this.angle / (Math.PI * 2 / L));
+      if (sg !== this.sg) { this.sg = sg; sfx('tick', { pitch: 0.8 + (1 - u) * 0.5, vol: 0.9 }); }
+      if (u > 0.85 && !this.sus) { this.sus = true; juice.suspense(0.6); }
+      if (u >= 1) { this.sus = false; sfx('thud'); fx.shake(0.12); this.angle = -this.idx / L * Math.PI * 2; this.phase = 'landed'; this.sync(); this.timer = setTimeout(() => this.settleIt(), has('magnet') && !ensureNight().magnetUsed ? 2000 : 200); }
     }
   },
   draw(g, t) {
@@ -337,7 +346,8 @@ scenes.keno = {
     let balls = shuffle([...Array(80)].map((_, i) => i + 1)).slice(0, 20);
     if (this.fixed && !balls.includes(this.fixed)) balls[Math.floor(Math.random() * 20)] = this.fixed;
     this.drawn = []; this.phase = 'draw'; this.sync();
-    balls.forEach((b, i) => setTimeout(() => { this.drawn.push(b); sfx(this.picks.has(b) ? 'coin' : 'tick'); }, 180 * (i + 1)));
+    let hits = 0;
+    balls.forEach((b, i) => setTimeout(() => { this.drawn.push(b); if (this.picks.has(b)) { hits++; sfx('ping', { pitch: 1 + hits * 0.18 }); fx.text(480, 200, `HIT \u00D7${hits}!`, { col: '#ffd84a', size: 30 + hits * 4, life: 0.7 }); fx.shake(0.06 * hits); } else sfx('tick', { pitch: 0.8 + Math.random() * 0.3, vol: 0.6 }); }, 180 * (i + 1)));
     setTimeout(() => this.finish(), 180 * 21 + 300);
   },
   finish() {
@@ -410,7 +420,7 @@ scenes.bingo = {
   exit() { this.stopCalls(); },
   next() {
     if (this.phase !== 'play') return;
-    const b = this.balls.pop(); this.called.push(b); sfx('tick');
+    const b = this.balls.pop(); this.called.push(b); sfx('ping', { pitch: 0.7 });
     this.msg = `${COLS[Math.floor((b - 1) / 15)]}-${b}`;
     if (has('dauber')) this.cards.forEach((c, k) => { const i = c.indexOf(b); if (i >= 0) this.daub[k].add(i); });
     for (const gr of this.grans) {
@@ -443,7 +453,7 @@ scenes.bingo = {
       const i = r * 5 + c, n = this.cards[k][i];
       // a called number can be daubed until three more balls are called
       const pos = this.called.lastIndexOf(n);
-      if (n && pos >= 0 && pos >= this.called.length - 4) { this.daub[k].add(i); sfx('coin'); }
+      if (n && pos >= 0 && pos >= this.called.length - 4) { this.daub[k].add(i); sfx('pop', { pitch: 1 + this.daub[k].size * 0.04 }); fx.burst(x, y, { kind: 'spark', n: 6 }); }
       else if (n && pos >= 0) toast('Too late for that one!', { cls: 'warn', ms: 700 });
       else if (n) toast('Not called yet', { ms: 600 });
     });
@@ -516,7 +526,7 @@ scenes.scratch = {
   move(x, y) {
     if (this.phase !== 'scratch' || !this.dragging) return;
     const c = Math.floor((x - 360) / 80), r = Math.floor((y - 230) / 56);
-    if (c >= 0 && c < 3 && r >= 0 && r < 3) { const i = r * 3 + c; this.tk.scratched[i] = Math.min(100, this.tk.scratched[i] + 9); if (this.tk.scratched[i] >= 100) this.check(); }
+    if (c >= 0 && c < 3 && r >= 0 && r < 3) { const i = r * 3 + c; if (this.tk.scratched[i] < 100) { this.sk = (this.sk || 0) + 1; if (this.sk % 3 === 0) sfx('paper', { pitch: 1.6 + Math.random() * 0.6, vol: 0.5 }); if (this.tk.scratched[i] + 9 >= 100) { sfx('pop', { pitch: 1.2 }); fx.burst(x, y, { kind: 'spark', n: 5 }); } } this.tk.scratched[i] = Math.min(100, this.tk.scratched[i] + 9); if (this.tk.scratched[i] >= 100) this.check(); }
   },
   down(x, y) { this.dragging = true; this.move(x, y); },
   up() { this.dragging = false; },

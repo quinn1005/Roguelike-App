@@ -1,4 +1,5 @@
 // Gigs: short mini-games that pay pocket change.
+import * as juice from '../juice.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, omen, earn, cents, rand, chance, pick, shuffle, gigEnergy, gigScale, save } from '../state.js';
 import { found } from '../meta.js';
@@ -20,7 +21,7 @@ function finish(title, pay, line, back = 'street') {
   const r = G.run;
   pay = Math.max(0, Math.round(pay));
   earn(pay); r.stats.gigCash += pay; save();
-  if (pay) sfx('coin');
+  juice.paid(pay);
   modal(title, `<p class="price">+${cents(pay)}</p><p>${line}</p>`, [['Back', () => go(back), 'green']]);
 }
 function timerBar(g, left, total) {

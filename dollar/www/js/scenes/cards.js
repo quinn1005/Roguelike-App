@@ -1,5 +1,7 @@
 // Card games: video poker, blackjack, heads-up five-card draw and baccarat.
 // Every one has a cheat, and each has a boss or a final-gauntlet mode.
+import * as juice from '../juice.js';
+import * as fx from '../fx.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, rule, chapter, cents, chance, pick, shuffle, rand, addHeat, save } from '../state.js';
 import { btn, toast, modal } from '../ui.js';
@@ -80,7 +82,7 @@ scenes.vpoker = {
     if (!beginRound(this, 1, 'vpoker')) return;
     this.d = deck(); this.hand = [0, 1, 2, 3, 4].map(() => dealMine(this.d)); this.held = [false, false, false, false, false];
     if (this.boss || this.vault) { this.opp = [0, 1, 2, 3, 4].map(() => this.d.pop()); }
-    this.phase = 'hold'; sfx('tick'); this.msg = 'Tap cards to hold them.'; this.sync();
+    this.phase = 'hold'; for (let i = 0; i < 5; i++) sfx('card', { at: i * 0.07, pitch: 0.9 + i * 0.05 }); this.msg = 'Tap cards to hold them.'; this.sync();
   },
   doDraw() {
     this.hand = this.hand.map((c, i) => this.held[i] ? c : dealMine(this.d));
@@ -91,8 +93,9 @@ scenes.vpoker = {
         const i = this.opp.findIndex((c, k) => !keepers(this.opp).includes(k)); if (i >= 0) { this.opp[i] = this.d.pop(); this.rigged = true; }
       }
     }
-    this.phase = 'judge'; sfx('tick');
+    this.phase = 'judge'; this.held.forEach((h, i) => { if (!h) sfx('card', { at: i * 0.07 }); });
     const e = evalHand(this.hand);
+    if (vpPay(e) >= 2) { fx.text(480, 200, HAND[e[0]].toUpperCase() + '!', { col: vpPay(e) >= 9 ? '#ff5ab0' : '#ffd84a', size: 40 + Math.min(30, vpPay(e) * 2), life: 1.4, wob: 0.05 }); sfx('streak', { pitch: 0.8 + Math.min(0.6, vpPay(e) / 40) }); fx.burst(480, 330, { kind: 'spark', n: 12 }); }
     this.msg = `${HAND[e[0]]}${this.opp ? ` vs. ${HAND[evalHand(this.opp)[0]]}` : vpPay(e) ? `: pays ${vpPay(e)} for 1` : ''}. Collect?`;
     if (this.rigged && has('loupe')) this.msg = 'Loupe: Duke\u2019s machine redrew a card! ' + this.msg;
     this.sync();
@@ -101,7 +104,7 @@ scenes.vpoker = {
     // the jiggle redraws one card: the machine settles on whichever helps you most
     let best = null;
     for (let i = 0; i < 5; i++) for (let k = 1; k <= 3; k++) { const h = this.hand.slice(); h[i] = this.d[this.d.length - k]; const e = evalHand(h); if (!best || cmp(e, best.e) > 0) best = { h, e }; }
-    this.hand = best.h; this.d.length -= 1; sfx('roll');
+    this.hand = best.h; this.d.length -= 1; sfx('card'); sfx('card', { at: 0.08 });
     this.cheat.show(false);
     this.msg = `The screen flickers\u2026 ${HAND[best.e[0]]}!`;
   },
@@ -127,7 +130,7 @@ scenes.vpoker = {
     const i = Math.round((x - 240) / 120);
     if (i < 0 || i > 4 || Math.abs(y - 340) > 60) return;
     if (this.sleeving) { this.sleeving = false; ensureNight().sleeveUsed = true; this.hand[i] = { r: 12, s: 0 }; addHeat(15); sfx('tick'); this.sync(); return; }
-    this.held[i] = !this.held[i]; sfx('tick');
+    this.held[i] = !this.held[i]; sfx('pop');
   },
   draw(g, t) {
     venueBg(g, t, this.vault ? 'island' : null);
@@ -200,22 +203,22 @@ scenes.blackjack = {
     this.dealer = [this.card(), this.card()]; this.cur = 0;
     // the Countess swaps one of your cards every third hand
     if (this.boss && this.handNo % 3 === 0) { const h = this.hands[0].cards; const i = bjv(h[0]) >= bjv(h[1]) ? 0 : 1; h[i] = { r: pick([0, 1, 2, 3, 4]), s: h[i].s }; this.swapped = true; if (has('loupe')) toast('Loupe: the Countess just switched one of your cards!', { cls: 'warn', ms: 1600 }); }
-    sfx('tick');
+    sfx('card');
     const pbj = isBJ(this.hands[0].cards), dbj = isBJ(this.dealer);
     if (pbj || dbj) { this.phase = 'done'; this.sync(); this.finish(); return; }
     this.phase = 'play'; this.msg = `${total(this.hands[0].cards).t}. Hit or stand?`; this.sync();
   },
-  hit() { const h = this.hands[this.cur]; h.cards.push(this.mine()); sfx('tick'); if (total(h.cards).t > 21) { this.msg = 'Bust!'; this.next(); } else { this.msg = `${total(h.cards).t}.`; this.sync(); } },
+  hit() { const h = this.hands[this.cur]; h.cards.push(this.mine()); sfx('card'); if (total(h.cards).t > 21) { this.msg = 'Bust!'; this.next(); } else { this.msg = `${total(h.cards).t}.`; this.sync(); } },
   stand() { this.next(); },
-  double() { const h = this.hands[this.cur]; G.run.cash -= h.stake; h.stake *= 2; h.cards.push(this.mine()); sfx('coin'); this.next(); },
-  split() { const h = this.hands[0]; G.run.cash -= h.stake; G.run.stats.bets++; const b = { cards: [h.cards.pop(), this.mine()], stake: h.stake, done: false }; h.cards.push(this.mine()); this.hands.push(b); sfx('coin'); this.msg = 'Playing hand 1.'; this.sync(); },
+  double() { const h = this.hands[this.cur]; G.run.cash -= h.stake; h.stake *= 2; h.cards.push(this.mine()); sfx('chip'); this.next(); },
+  split() { const h = this.hands[0]; G.run.cash -= h.stake; G.run.stats.bets++; const b = { cards: [h.cards.pop(), this.mine()], stake: h.stake, done: false }; h.cards.push(this.mine()); this.hands.push(b); sfx('chip'); this.msg = 'Playing hand 1.'; this.sync(); },
   surrender() { const h = this.hands[0]; this.phase = 'done'; this.sync(); G.run.cash += Math.floor(h.stake / 2); this.msg = 'You surrender half your bet.'; const res = { net: -Math.ceil(h.stake / 2), notes: [] }; showResult(res); G.run.night.net += res.net; setTimeout(() => { if (!afterRound(this)) this.reset(); }, 1200); },
   swap() {
     // trade your last card for the best of the next three in the shoe
     const h = this.hands[this.cur], base = h.cards.slice(0, -1);
     let best = null; for (let k = 1; k <= 3; k++) { const c = this.shoe[this.shoe.length - k]; const t = total([...base, c]).t; if (t <= 21 && (!best || t > best.t)) best = { c, t, k }; }
     if (!best) { toast('Nothing better in the shoe', { ms: 900 }); return; }
-    h.cards[h.cards.length - 1] = best.c; this.shoe.splice(this.shoe.length - best.k, 1); sfx('tick');
+    h.cards[h.cards.length - 1] = best.c; this.shoe.splice(this.shoe.length - best.k, 1); sfx('card');
     this.msg = `Swapped. ${best.t}.`; this.sync();
   },
   busted() { this.phase = 'done'; this.sync(); this.msg = 'Caught switching cards. Bet forfeited.'; this.forfeit(); },
@@ -226,7 +229,7 @@ scenes.blackjack = {
     this.phase = 'dealer'; this.sync();
     const live = this.hands.some(h => total(h.cards).t <= 21);
     const step = () => {
-      if (live && total(this.dealer).t < 17) { this.dealer.push(this.card()); sfx('tick'); setTimeout(step, 450); }
+      if (live && total(this.dealer).t < 17) { this.dealer.push(this.card()); sfx('card'); setTimeout(step, 450); }
       else this.finish();
     };
     setTimeout(step, 400);
@@ -245,6 +248,7 @@ scenes.blackjack = {
   payHands(outs) {
     if (this.vault) { const o = outs[0]; vaultDone(this, o === 'win' || o === 'bj', o === 'push'); if (o === 'push') setTimeout(() => this.reset(), 1300); return; }
     let net = 0; const notes = [];
+    if (outs.includes('bj')) fx.text(480, 170, 'BLACKJACK!', { col: '#ffd84a', size: 58, life: 1.5, wob: 0.05 });
     outs.forEach((o, i) => { const h = this.hands[i]; const prof = o === 'bj' ? (rule().bj21 ? 2 : 1.5) : 1; const r = settle(h.stake, o !== 'lose', o === 'push' ? 0 : prof, o === 'bj' ? 'A blackjack' : 'Blackjack'); net += r.net; notes.push(...r.notes); });
     showResult({ net, notes });
     const won = outs.some(o => o === 'win' || o === 'bj');
@@ -318,13 +322,13 @@ scenes.poker = {
     this.strength = evalHand(this.opp)[0] >= 2 || (evalHand(this.opp)[0] === 1 && evalHand(this.opp)[1] >= 9) ? 'strong' : 'weak';
     const honest = has('shades') || chance(0.75);
     this.tell = this.boss ? 'gives you nothing. Nothing at all.' : pick(TELLS[honest ? this.strength : this.strength === 'strong' ? 'weak' : 'strong']);
-    this.phase = 'act'; sfx('tick');
+    this.phase = 'act'; sfx('card');
     this.msg = `${this.oppName} ${this.tell}`; this.sync();
   },
   act(a) {
     const r = G.run;
     if (a === 'fold') { this.phase = 'done'; this.sync(); this.msg = 'You fold.'; endRound(this, { win: false, what: 'Folding at poker', after: () => this.reset() }); return; }
-    if (a === 'raise' || a === 'call') { if (!this.vault) { r.cash -= this.stake; this.stake *= 2; } this.raised = true; sfx('coin'); }
+    if (a === 'raise' || a === 'call') { if (!this.vault) { r.cash -= this.stake; this.stake *= 2; } this.raised = true; sfx('chip'); }
     if (a === 'raise') {
       // a weak hand often folds to a raise
       const weak = this.strength === 'weak';
@@ -353,7 +357,7 @@ scenes.poker = {
     const i = Math.round((x - 300) / 90);
     if (i < 0 || i > 4 || Math.abs(y - 370) > 50) return;
     if (this.sleeving) { this.sleeving = false; ensureNight().sleeveUsed = true; this.hand[i] = { r: 12, s: 3 }; addHeat(15); this.sync(); return; }
-    this.held[i] = !this.held[i]; sfx('tick');
+    this.held[i] = !this.held[i]; sfx('pop');
   },
   draw(g, t) {
     venueBg(g, t, this.vault ? 'island' : null);
@@ -416,7 +420,7 @@ scenes.baccarat = {
     this.side = side; const h = this.next || this.dealHand(); this.next = null; this.hint = null;
     this.ph = []; this.bk = []; this.phase = 'deal'; this.sync();
     const seq = [['ph', h.ph[0]], ['bk', h.bk[0]], ['ph', h.ph[1]], ['bk', h.bk[1]], ...(h.ph[2] ? [['ph', h.ph[2]]] : []), ...(h.bk[2] ? [['bk', h.bk[2]]] : [])];
-    seq.forEach(([k, c], i) => setTimeout(() => { this[k].push(c); sfx('tick'); }, 350 * (i + 1)));
+    seq.forEach(([k, c], i) => setTimeout(() => { this[k].push(c); sfx('card'); }, 350 * (i + 1)));
     setTimeout(() => this.finish(h.win), 350 * (seq.length + 1) + 200);
   },
   finish(w) {

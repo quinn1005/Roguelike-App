@@ -1,4 +1,6 @@
 // Machines and oddities: slots, pachinko, High Score Watch, the Dumbwaiter Drop and Lucky Lanes.
+import * as juice from '../juice.js';
+import * as fx from '../fx.js';
 import { scenes, go, sfx } from '../core.js';
 import { G, has, curse, rule, chapter, cents, chance, pick, shuffle, rand, addHeat, earn, save } from '../state.js';
 import { btn, toast, modal } from '../ui.js';
@@ -56,7 +58,12 @@ scenes.slots = {
     this.target = [0, 1, 2].map(i => i === this.held ? this.reels[i] : roll());
     this.kick = kick;
     if (kick) { addHeat(15); this.target = [roll(), roll(), roll()]; if (chance(0.03)) this.target = [4, 4, 4]; }
-    this.phase = 'spin'; this.t = 0; sfx('roll'); this.sync();
+    this.phase = 'spin'; this.t = 0; sfx('whoosh'); this.sync();
+    // if the first two reels match, the third one takes its time
+    const [a, b] = this.target;
+    this.tease = a === b;
+    this.stopAt = [0.75, 1.15, this.tease ? 1.15 + (a >= 3 ? 2.1 : 1.4) : 1.55].map((x, i) => i === this.held ? 0 : x);
+    this.stopped = [false, false, false]; this.tk = 0; this.winT = 0;
     this.msg = kick ? 'You kick the machine. It shudders\u2026' : 'Spinning\u2026';
   },
   stop() {
@@ -71,11 +78,25 @@ scenes.slots = {
     if (this.m.id === 'gloop' && win) this.msg += ' The reels jiggle with joy.';
     // a free spin already gave the stake back; a win would return it again
     if (this.refund && win) G.run.cash -= this.refund;
-    endRound(this, { win, profit, what: `${this.m.name}${win && a === 4 ? ' jackpot' : ''}`, delay: 900, after: () => { this.phase = 'bet'; this.sync(); } });
+    if (win) this.winT = 2.5;
+    else if (this.tease) juice.nearMiss(480, 300);
+    juice.from(480, 320);
+    endRound(this, { jackpot: win && a === 4, win, profit, what: `${this.m.name}${win && a === 4 ? ' jackpot' : ''}`, delay: 900, after: () => { this.phase = 'bet'; this.sync(); } });
   },
   update(dt) {
     this.ws.forEach(w => w.update(dt)); this.cheat.check();
-    if (this.phase === 'spin') { this.t += dt; if (this.t > 1.9) this.stop(); }
+    this.winT = Math.max(0, (this.winT || 0) - dt);
+    if (this.phase === 'spin') {
+      this.t += dt; this.tk += dt;
+      const going = [0, 1, 2].filter(i => this.t < this.stopAt[i]).length;
+      if (going && this.tk > (this.stopped[1] && this.tease ? 0.09 : 0.055)) { this.tk = 0; sfx('tick', { pitch: 0.7 + (3 - going) * 0.25 + (this.stopped[1] && this.tease ? this.t * 0.15 : 0), vol: 0.7 }); }
+      for (let i = 0; i < 3; i++) if (!this.stopped[i] && this.t >= this.stopAt[i]) {
+        this.stopped[i] = true;
+        if (this.stopAt[i] > 0) { sfx('thud', { pitch: 1 + i * 0.12 }); fx.shake(0.06 + i * 0.03); }
+        if (i === 1 && this.tease) { juice.suspense(this.stopAt[2] - this.stopAt[1]); this.msg = this.target[0] === 4 ? 'TWO JACKPOT SYMBOLS\u2026' : 'Two of a kind\u2026'; }
+      }
+      if (this.t > this.stopAt[2] + 0.25) this.stop();
+    }
   },
   down(x, y) {
     if (this.phase !== 'bet' || !has('gum')) return;
@@ -90,7 +111,9 @@ scenes.slots = {
     [0, 1, 2].forEach(i => {
       const x = 330 + i * 100;
       P.rect(g, x, 250, 96, 140, '#fbf8ef', 0, 'reel');
-      const spinning = this.phase === 'spin' && this.t < 0.9 + i * 0.4 && i !== this.held;
+      const spinning = this.phase === 'spin' && this.t < this.stopAt[i] && i !== this.held;
+      const hot = (this.phase === 'spin' && i === 2 && this.tease && this.stopped[1] && spinning) || this.winT > 0;
+      if (hot) { const pul = 0.5 + 0.5 * Math.sin(t * (this.winT > 0 ? 14 : 22)); g.save(); g.shadowColor = '#ffd84a'; g.shadowBlur = 18 + pul * 16; g.strokeStyle = this.winT > 0 ? '#fff6a0' : '#ffd84a'; g.lineWidth = 5; g.strokeRect(x - 2, 248, 100, 144); g.restore(); }
       if (spinning) { const k = Math.floor(t * 18 + i * 3) % 5; symbol(g, x + 48, 300 + ((t * 600) % 60) - 30, this.m.syms[k], 34); symbol(g, x + 48, 350 + ((t * 600) % 60) - 30, this.m.syms[(k + 1) % 5], 34); }
       else symbol(g, x + 48, 322, this.m.syms[this.phase === 'spin' ? this.target[i] : this.reels[i]], 44);
       if (i === this.held) { P.text(g, 'GUM', x + 48, 380, { size: 14, col: '#e05a9a', stroke: '#fff', sw: 3 }); }
@@ -126,14 +149,14 @@ scenes.pachinko = {
   update(dt) {
     this.ws.forEach(w => w.update(dt)); this.cheat.check();
     if (this.phase !== 'play') return;
-    this.tilt = Math.max(0, this.tilt - dt);
+    this.tilt = Math.max(0, this.tilt - dt); this.clock = (this.clock || 0) + dt;
     for (const b of this.balls) {
       b.vy += 600 * dt;
       if (this.tilt > 0) b.vx += (480 - b.x) * 3 * dt;
       b.x += b.vx * dt; b.y += b.vy * dt;
-      for (const [px, py] of PINS) { const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy); if (d < 9 && d > 0) { const nx = dx / d, ny = dy / d, dot = b.vx * nx + b.vy * ny; if (dot < 0) { b.vx -= 1.6 * dot * nx; b.vy -= 1.6 * dot * ny; b.vx += rand(-20, 20); } b.x = px + nx * 9; b.y = py + ny * 9; } }
+      for (const [px, py] of PINS) { const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy); if (d < 9 && d > 0) { const nx = dx / d, ny = dy / d, dot = b.vx * nx + b.vy * ny; if (dot < 0) { b.vx -= 1.6 * dot * nx; b.vy -= 1.6 * dot * ny; b.vx += rand(-20, 20); if (!b.pt || b.pt < this.clock - 0.04) { b.pt = this.clock; sfx('ping', { pitch: 1.6 - (py - 230) / 400, vol: 0.35 }); } } b.x = px + nx * 9; b.y = py + ny * 9; } }
       if (b.x < 300) { b.x = 300; b.vx = Math.abs(b.vx) * 0.6; } if (b.x > 660) { b.x = 660; b.vx = -Math.abs(b.vx) * 0.6; }
-      if (b.y > 410 && !b.done) { b.done = true; const k = Math.max(0, Math.min(8, Math.floor((b.x - 300) / 40))); const m = POCKETS[k]; this.won += m; if (m) sfx('coin'); this.msg = m ? `${m}\u00D7!` : 'Nothing.'; }
+      if (b.y > 410 && !b.done) { b.done = true; const k = Math.max(0, Math.min(8, Math.floor((b.x - 300) / 40))); const m = POCKETS[k]; this.won += m; if (m) { sfx(m >= 3 ? 'streak' : 'coin'); fx.burst(320 + k * 40, 415, { kind: 'spark', n: m >= 3 ? 16 : 6 }); fx.text(320 + k * 40, 390, `${m}\u00D7`, { col: m >= 3 ? '#ff5ab0' : '#ffd84a', size: m >= 3 ? 40 : 26 }); if (m >= 3) fx.shake(0.15); } else sfx('tick', { pitch: 0.6 }); this.msg = m ? `${m}\u00D7!` : 'Nothing.'; }
     }
     this.balls = this.balls.filter(b => !b.done);
     if (!this.balls.length) {
@@ -225,8 +248,9 @@ scenes.dumbwaiter = {
   sync() { const p = this.phase; this.goBtn.style.display = p === 'bet' ? '' : 'none'; this.downBtn.style.display = p === 'ride' && this.floor < DW.length ? '' : 'none'; this.cashBtn.style.display = p === 'ride' && this.floor > 0 ? '' : 'none'; this.cheat.show(p === 'ride' && this.snap === 0.15); this.bp.el.style.visibility = p === 'bet' ? '' : 'hidden'; this.back.disabled = p !== 'bet'; },
   start() { if (!beginRound(this, 1, 'dumbwaiter')) return; this.floor = 0; this.snap = 0.15; this.phase = 'ride'; this.sync(); this.down1(); },
   down1() {
-    if (chance(this.snap)) { this.phase = 'done'; this.sync(); sfx('lose'); this.msg = 'SNAP! Your bet crashes into the bilge.'; endRound(this, { win: false, what: 'The Dumbwaiter Drop', after: () => { this.phase = 'bet'; this.sync(); } }); return; }
-    this.floor++; sfx('tick');
+    if (chance(this.snap)) { this.phase = 'done'; this.sync(); sfx('thud', { pitch: 0.5 }); fx.shake(0.5); fx.text(480, 240, 'SNAP!', { col: '#ff6b5a', size: 64, wob: 0.1 }); this.msg = 'SNAP! Your bet crashes into the bilge.'; endRound(this, { win: false, what: 'The Dumbwaiter Drop', after: () => { this.phase = 'bet'; this.sync(); } }); return; }
+    this.floor++; sfx('thud', { pitch: 0.7 + this.floor * 0.08 }); sfx('tension', { pitch: 1 + this.floor * 0.35, at: 0.1 }); fx.shake(0.04 * this.floor);
+    fx.text(600, 210 + this.floor * 36, `${DW[this.floor - 1]}\u00D7`, { col: '#ffd84a', size: 26 + this.floor * 4, life: 0.8 });
     this.msg = `Deck ${this.floor}: worth ${DW[this.floor - 1]}\u00D7 your bet.${this.floor < DW.length ? ' Keep going?' : ' The bottom!'}`;
     if (this.floor >= DW.length) { this.cash(); return; }
     this.sync();
@@ -277,6 +301,7 @@ scenes.lanes = {
     if (this.t > 0.9) {
       this.t = 0;
       this.b.forEach(b => { if (b.frame < 5) { let pins = Math.min(10, Math.max(0, Math.round(b.form + rand(-4, 3.5)))); if (b.waxed > 0) { pins = Math.max(0, pins - 5); b.waxed--; } b.score += pins; b.last = pins; b.frame++; } });
+      this.b.forEach((b, i) => { if (b.last === 10) { fx.text(285 + i * 190, 290, 'STRIKE!', { col: i === this.pick ? '#ffd84a' : '#fff', size: 30, life: 0.8 }); if (i === this.pick) sfx('streak'); } });
       sfx('hit');
       if (this.b.every(b => b.frame >= 5)) {
         const top = Math.max(...this.b.map(b => b.score)), w = this.b.findIndex(b => b.score === top);
