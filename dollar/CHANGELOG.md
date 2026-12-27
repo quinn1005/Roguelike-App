@@ -1,5 +1,14 @@
 # Bottom Dollar changelog
 
+## v0.3.1
+
+- **Steady screen size on iPhone.** The game no longer comes up too small or cut off in
+  landscape. iPhone Safari often reports a stale size right after rotating or reopening,
+  so the game now fits itself to the part of the screen you can actually see and checks
+  that every frame, instead of trusting the browser's resize event.
+- Pinch zoom, double-tap zoom and page scrolling are blocked on iPhone, so the page can't
+  get stuck zoomed in or shifted off-centre.
+
 ## v0.3.0: the dopamine update
 
 - **A soundtrack.** Eleven synthesized songs: a theme, a lazy street tune, a lullaby for

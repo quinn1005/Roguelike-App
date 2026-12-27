@@ -14,19 +14,52 @@ export const clock = { t: 0 };
 
 let cur = null, curName = '';
 
-function fit() {
-  const s = Math.min(innerWidth / W, innerHeight / H);
-  view.scale = s;
-  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
-  const dpr = window.devicePixelRatio || 1;
-  view.K = Math.min(3, Math.max(1, s * dpr));
-  canvas.width = Math.round(W * view.K);
-  canvas.height = Math.round(H * view.K);
-  fx.resize(view.K);
+/* ---------------- fitting the stage to the screen ----------------
+   iPhone Safari is unreliable here: its resize event often fires before a rotation has
+   finished (so the size it reports is stale), and the address bar changes the visible
+   height without moving the page. So the stage is placed in pixels over the part of the
+   screen you can actually see (the visual viewport), and that is re-checked every frame:
+   if it ever changes, the stage is fitted again, whether or not an event fired. */
+let fitKey = '', lastK = 0;
+function visible() {
+  const vv = window.visualViewport;
+  // when zoomed, the visual viewport is a small window onto the page: fit the page instead
+  if (vv && vv.scale < 1.05) return [vv.width, vv.height, vv.offsetLeft, vv.offsetTop];
+  return [document.documentElement.clientWidth || innerWidth, document.documentElement.clientHeight || innerHeight, 0, 0];
 }
+export function fit() {
+  const [w, h, x, y] = visible(), dpr = window.devicePixelRatio || 1;
+  if (!(w > 50 && h > 50)) return;
+  const key = `${w}|${h}|${x}|${y}|${dpr}`;
+  if (key === fitKey) return;
+  fitKey = key;
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  const s = Math.min(w / W, h / H);
+  view.scale = s;
+  stage.style.transform = `translate(${Math.round(x + (w - W * s) / 2)}px, ${Math.round(y + (h - H * s) / 2)}px) scale(${s})`;
+  view.K = Math.min(3, Math.max(1, s * dpr));
+  if (view.K !== lastK) {
+    lastK = view.K;
+    canvas.width = Math.round(W * view.K);
+    canvas.height = Math.round(H * view.K);
+    fx.resize(view.K);
+  }
+}
+/** Fit now and again a few times as the browser settles (rotations take a while on iOS). */
+function refit() { fitKey = ''; fit(); for (const ms of [60, 200, 450, 900]) setTimeout(() => { fitKey = ''; fit(); }, ms); }
 fx.init(stage, 1);
-addEventListener('resize', fit);
+addEventListener('resize', refit);
+addEventListener('orientationchange', refit);
+addEventListener('pageshow', refit); // coming back to the tab, or reopening from the home screen
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refit(); });
+if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); }
 fit();
+// iPhone Safari ignores user-scalable=no: stop pinch and double-tap zoom, and page scrolling
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.scroll')) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouchEnd < 300 && !e.target.closest('button')) e.preventDefault(); lastTouchEnd = now; }, { passive: false });
 
 export function go(name, p = {}) {
   if (cur && cur.exit) cur.exit();
@@ -70,14 +103,15 @@ const touch = matchMedia('(pointer: coarse)').matches;
 let autoTried = false;
 addEventListener('pointerup', () => { if (touch && !autoTried && canFullscreen()) { autoTried = true; setFullscreen(true); } }, true);
 addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen(); });
-document.addEventListener('fullscreenchange', fit);
-document.addEventListener('webkitfullscreenchange', fit);
+document.addEventListener('fullscreenchange', refit);
+document.addEventListener('webkitfullscreenchange', refit);
 addEventListener('contextmenu', e => e.preventDefault());
 
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  fit(); // cheap unless the visible area changed
   const sdt = dt * fx.timeScale(); // hit-stop freezes the scene for a moment on big wins
   clock.t += sdt;
   try {

@@ -2,8 +2,10 @@
 @font-face { font-family: Nunito; src: url(fonts/Nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: block; }
 :root { --ink: #2c1a2a; --cream: #f6e9c9; --gold: #ffd84a; --red: #d23c3c; --green: #5bbf6a; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #1b2b48; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-#stage { position: absolute; left: 50%; top: 50%; width: 960px; height: 540px; transform-origin: 50% 50%; overflow: hidden; background: #2c4a7a; }
+html, body { margin: 0; height: 100%; background: #1b2b48; overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+/* placed in pixels by fit() in core.js */
+body { position: fixed; inset: 0; width: 100%; }
+#stage { position: fixed; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; overflow: hidden; background: #2c4a7a; }
 #view { position: absolute; inset: 0; width: 960px; height: 540px; }
 #fx { position: absolute; inset: 0; width: 960px; height: 540px; pointer-events: none; z-index: 50; }
 #ui { position: absolute; inset: 0; pointer-events: none; font-family: Nunito, system-ui, sans-serif; font-weight: 700; color: var(--ink); font-size: 16px; }
